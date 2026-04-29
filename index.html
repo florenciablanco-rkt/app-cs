@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Health Check — Rocket Lab Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rl-content-bg:#f0eff5;--rl-card-bg:#ffffff;--rl-card-border:#e4e2ee;
+  --rl-card-shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --rl-text-primary:#1a1927;--rl-text-secondary:#6b6887;--rl-text-muted:#9997b3;
+  --rl-header-bg:#14131a;--rl-header-border:#252336;
+  --rl-accent:#7c3aed;--rl-accent-bg:#f5f3ff;
+  --rl-valid:#059669;--rl-valid-bg:#ecfdf5;
+  --rl-invalid:#dc2626;--rl-invalid-bg:#fef2f2;
+  --rl-warn:#d97706;--rl-warn-bg:#fffbeb;
+  --font:'Inter',sans-serif;
+}
+body{font-family:var(--font);background:var(--rl-content-bg);color:var(--rl-text-primary);min-height:100vh;font-size:13px}
+
+/* TOP BAR */
+.topbar{background:var(--rl-header-bg);border-bottom:1px solid var(--rl-header-border);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-logo-mark{width:26px;height:26px;background:var(--rl-accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.topbar-logo-text{font-size:13px;font-weight:600;color:#fff;letter-spacing:-0.2px}
+.topbar-logo-sep{width:1px;height:18px;background:rgba(255,255,255,0.12);margin:0 12px}
+.topbar-page{font-size:13px;color:#9997b3;font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.avatar{width:28px;height:28px;background:var(--rl-accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+
+/* CONTENT */
+.content{padding:24px 28px;max-width:1400px;margin:0 auto}
+.page-header{margin-bottom:20px}
+.page-title{font-size:20px;font-weight:700;letter-spacing:-0.4px;color:var(--rl-text-primary)}
+.page-sub{font-size:12px;color:var(--rl-text-secondary);margin-top:3px}
+
+/* FILTER BAR */
+.filter-bar{background:var(--rl-card-bg);border:1px solid var(--rl-card-border);border-radius:8px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;box-shadow:var(--rl-card-shadow)}
+.filter-group{display:flex;flex-direction:column;gap:5px}
+.filter-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--rl-text-muted)}
+.filter-select,.filter-input{border:1px solid var(--rl-card-border);border-radius:6px;padding:0 10px;font-size:12px;font-family:var(--font);color:var(--rl-text-primary);background:#fff;outline:none;height:32px}
+.filter-select{min-width:200px}
+.filter-select:focus,.filter-input:focus{border-color:var(--rl-accent);box-shadow:0 0 0 3px rgba(124,58,237,0.08)}
+.filter-date-range{display:flex;align-items:center;gap:6px}
+.filter-date-range span{font-size:11px;color:var(--rl-text-muted)}
+.btn-apply{background:var(--rl-accent);color:#fff;border:none;border-radius:6px;padding:0 18px;height:32px;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;white-space:nowrap;transition:background 0.15s}
+.btn-apply:hover{background:#6d28d9}
+.btn-apply:active{background:#5b21b6}
+.compare-wrap{display:flex;flex-direction:column;gap:5px}
+.compare-toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--rl-text-secondary);cursor:pointer;user-select:none;height:32px}
+.compare-toggle input[type=checkbox]{accent-color:var(--rl-accent);width:13px;height:13px;cursor:pointer}
+
+/* SUMMARY CHIPS */
+.summary-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.chip{background:var(--rl-card-bg);border:1px solid var(--rl-card-border);border-radius:8px;padding:12px 14px;box-shadow:var(--rl-card-shadow)}
+.chip-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--rl-text-muted);margin-bottom:5px}
+.chip-value{font-size:22px;font-weight:700;letter-spacing:-0.5px;color:var(--rl-text-primary);line-height:1}
+.chip-compare{font-size:11px;color:var(--rl-text-muted);margin-top:4px;min-height:16px}
+.compare-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:3px;font-size:10.5px;font-weight:600}
+.compare-pill.up{background:var(--rl-valid-bg);color:var(--rl-valid)}
+.compare-pill.down{background:var(--rl-invalid-bg);color:var(--rl-invalid)}
+
+/* SECTION */
+.section-block{margin-bottom:24px}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.section-tag{font-size:10.5px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:3px 9px;border-radius:4px}
+.section-tag.asa  {background:#f5f3ff;color:#7c3aed}
+.section-tag.net  {background:#eff6ff;color:#1d4ed8}
+.section-tag.dsp  {background:#ecfdf5;color:#065f46}
+.section-tag.pai  {background:#fffbeb;color:#92400e}
+.section-tag.oemd {background:#fdf4ff;color:#7e22ce}
+.section-line{flex:1;height:1px;background:var(--rl-card-border)}
+.section-count{font-size:11px;color:var(--rl-text-muted)}
+
+/* TABLE */
+.table-card{background:var(--rl-card-bg);border:1px solid var(--rl-card-border);border-radius:8px;box-shadow:var(--rl-card-shadow);overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{background:#f7f6fb;padding:9px 12px;font-size:10.5px;font-weight:600;color:var(--rl-text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--rl-card-border);white-space:nowrap;text-align:left;position:sticky;top:52px}
+th.r,td.r{text-align:right}
+td{padding:9px 12px;border-bottom:1px solid #f5f3fb;font-size:12px;color:var(--rl-text-primary);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf9ff}
+.td-campaign{font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* DELTA */
+.delta{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:600}
+.delta.up     {background:var(--rl-valid-bg);color:var(--rl-valid)}
+.delta.down   {background:var(--rl-invalid-bg);color:var(--rl-invalid)}
+.delta.neutral{background:#f5f3ff;color:var(--rl-accent)}
+
+/* DELIVERY BAR */
+.dbar-wrap{display:flex;align-items:center;gap:8px}
+.dbar{width:64px;height:5px;background:#e4e2ee;border-radius:3px;overflow:hidden;flex-shrink:0}
+.dbar-fill{height:100%;border-radius:3px}
+.dbar-fill.good{background:var(--rl-valid)}
+.dbar-fill.warn{background:var(--rl-warn)}
+.dbar-fill.bad {background:var(--rl-invalid)}
+
+/* STATES */
+.empty-state{padding:48px 24px;text-align:center;color:var(--rl-text-muted);font-size:12px;line-height:1.6}
+.empty-icon{font-size:28px;margin-bottom:8px;opacity:0.4}
+.loading-overlay{display:flex;align-items:center;justify-content:center;padding:48px;gap:8px;color:var(--rl-text-muted);font-size:12px}
+.spinner{width:15px;height:15px;border:2px solid var(--rl-card-border);border-top-color:var(--rl-accent);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-state{padding:24px;text-align:center;color:var(--rl-invalid);font-size:12px;background:var(--rl-invalid-bg);border-radius:6px;margin:8px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-mark">RL</div>
+    <div class="topbar-logo-text">Rocket Lab Space</div>
+    <div class="topbar-logo-sep"></div>
+    <span class="topbar-page">Health Check</span>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar">RL</div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <div class="page-header">
+    <div class="page-title">Health Check</div>
+    <div class="page-sub">Campaign performance by product — select a client and time frame to load data</div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <div class="filter-label">Client</div>
+      <select class="filter-select" id="client-select">
+        <option value="">Loading clients…</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">From</div>
+      <input type="date" class="filter-input" id="date-from" style="width:136px"/>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">To</div>
+      <input type="date" class="filter-input" id="date-to" style="width:136px"/>
+    </div>
+    <div class="compare-wrap">
+      <div class="filter-label" style="opacity:0">–</div>
+      <label class="compare-toggle">
+        <input type="checkbox" id="compare-toggle"/>
+        Compare to previous period
+      </label>
+    </div>
+    <div style="display:flex;align-items:flex-end">
+      <button class="btn-apply" onclick="loadData()">Apply</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY CHIPS -->
+  <div class="summary-chips" id="summary-chips" style="display:none">
+    <div class="chip">
+      <div class="chip-label">Total Spend</div>
+      <div class="chip-value" id="chip-spend">—</div>
+      <div class="chip-compare" id="chip-spend-cmp"></div>
+    </div>
+    <div class="chip">
+      <div class="chip-label">Margin %</div>
+      <div class="chip-value" id="chip-margin">—</div>
+      <div class="chip-compare" id="chip-margin-cmp"></div>
+    </div>
+    <div class="chip">
+      <div class="chip-label">Avg Daily Spend</div>
+      <div class="chip-value" id="chip-daily">—</div>
+      <div class="chip-compare" id="chip-daily-cmp"></div>
+    </div>
+    <div class="chip">
+      <div class="chip-label">Active Campaigns</div>
+      <div class="chip-value" id="chip-camps">—</div>
+      <div class="chip-compare" id="chip-camps-cmp"></div>
+    </div>
+  </div>
+
+  <!-- TABLES -->
+  <div id="tables-area">
+    <div class="empty-state">
+      <div class="empty-icon">◎</div>
+      <div>Select a client and date range to load health check data</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_BASE = 'https://api.space.rocketlab.ai';
+
+const PRODUCTS = [
+  {key:'ASA',      cls:'asa'},
+  {key:'NET',      cls:'net'},
+  {key:'DSP',      cls:'dsp'},
+  {key:'PAI',      cls:'pai'},
+  {key:'OEM Disp', cls:'oemd'},
+];
+
+const COL_DEFS = {
+  ASA: [
+    {k:'r_campaign',      label:'Space Campaign'},
+    {k:'avg_daily',       label:'Avg Daily Spend',        f:'money'},
+    {k:'delivery_pct',    label:'Delivery % (month)',     f:'dbar'},
+    {k:'margin_pct',      label:'Margin %',               f:'pct'},
+    {k:'var_spend',       label:'Var Spend vs Prev',      f:'delta'},
+    {k:'var_cpc',         label:'Var CPC vs Prev',        f:'delta'},
+    {k:'var_cpi',         label:'Var CPI vs Prev',        f:'delta'},
+  ],
+  NET: [
+    {k:'r_campaign',      label:'Space Campaign'},
+    {k:'avg_daily',       label:'Avg Daily Spend',        f:'money'},
+    {k:'delivery_pct',    label:'Delivery %',             f:'dbar'},
+    {k:'margin_pct',      label:'Margin %',               f:'pct'},
+    {k:'var_spend',       label:'Var Spend vs Prev',      f:'delta'},
+    {k:'var_cpi',         label:'Var CPI vs Prev',        f:'delta'},
+    {k:'q_clicks',        label:'Q Clicks',               f:'num'},
+    {k:'var_q_clicks',    label:'Var Q Clicks',           f:'delta'},
+    {k:'q_att',           label:'Q Att',                  f:'num'},
+    {k:'var_q_att',       label:'Var Q Att',              f:'delta'},
+    {k:'ct_att',          label:'CTAtt',                  f:'num2'},
+    {k:'var_ct_att',      label:'Var CTAtt',              f:'delta'},
+    {k:'fraud_pct',       label:'% Fraud',                f:'pct'},
+    {k:'var_fraud_pct',   label:'Var % Fraud',            f:'delta'},
+  ],
+  DSP: [
+    {k:'r_campaign',      label:'Space Campaign'},
+    {k:'avg_daily',       label:'Avg Daily Spend',        f:'money'},
+    {k:'delivery_pct',    label:'Delivery %',             f:'dbar'},
+    {k:'margin_pct',      label:'Margin %',               f:'pct'},
+    {k:'var_spend',       label:'Var Spend vs Prev',      f:'delta'},
+    {k:'var_cpm',         label:'Var CPM vs Prev',        f:'delta'},
+    {k:'var_cpc',         label:'Var CPC vs Prev',        f:'delta'},
+    {k:'var_cpi',         label:'Var CPI vs Prev',        f:'delta'},
+    {k:'q_att',           label:'Q Att',                  f:'num'},
+    {k:'var_q_att',       label:'Var Q Att',              f:'delta'},
+    {k:'fraud_pct',       label:'% Fraud',                f:'pct'},
+    {k:'var_fraud_pct',   label:'Var % Fraud',            f:'delta'},
+    {k:'vta_share',       label:'VTA Share',              f:'pct'},
+    {k:'cta_share',       label:'CTA Share',              f:'pct'},
+  ],
+  PAI: [
+    {k:'r_campaign',      label:'Space Campaign'},
+    {k:'avg_daily',       label:'Avg Daily Spend',        f:'money'},
+    {k:'delivery_pct',    label:'Delivery %',             f:'dbar'},
+    {k:'margin_pct',      label:'Margin %',               f:'pct'},
+    {k:'var_spend',       label:'Var Spend vs Prev',      f:'delta'},
+    {k:'q_installs',      label:'Q Installs',             f:'num'},
+    {k:'var_q_installs',  label:'Var Q Installs',         f:'delta'},
+  ],
+  'OEM Disp': [
+    {k:'r_campaign',      label:'Space Campaign'},
+    {k:'avg_daily',       label:'Avg Daily Spend',        f:'money'},
+    {k:'delivery_pct',    label:'Delivery %',             f:'dbar'},
+    {k:'margin_pct',      label:'Margin %',               f:'pct'},
+    {k:'var_spend',       label:'Var Spend vs Prev',      f:'delta'},
+    {k:'var_cpc',         label:'Var CPC vs Prev',        f:'delta'},
+    {k:'var_cpi',         label:'Var CPI vs Prev',        f:'delta'},
+    {k:'q_att',           label:'Q Att',                  f:'num'},
+    {k:'var_q_att',       label:'Var Q Att',              f:'delta'},
+    {k:'fraud_pct',       label:'% Fraud',                f:'pct'},
+    {k:'var_fraud_pct',   label:'Var % Fraud',            f:'delta'},
+  ],
+};
+
+function fmtCell(val, type) {
+  if (val === null || val === undefined) return '<span style="color:#ccc">—</span>';
+  const n = Number(val);
+  if (type === 'money') return '$' + (isNaN(n) ? '—' : n.toLocaleString('en-US',{maximumFractionDigits:0}));
+  if (type === 'num')   return isNaN(n) ? '—' : n.toLocaleString('en-US',{maximumFractionDigits:0});
+  if (type === 'num2')  return isNaN(n) ? '—' : n.toFixed(2);
+  if (type === 'pct')   return isNaN(n) ? '—' : n.toFixed(1) + '%';
+  if (type === 'dbar') {
+    const pct = isNaN(n) ? 0 : Math.min(n, 150);
+    const cls = pct >= 90 ? 'good' : pct >= 60 ? 'warn' : 'bad';
+    return `<div class="dbar-wrap"><div class="dbar"><div class="dbar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div><span>${pct.toFixed(0)}%</span></div>`;
+  }
+  if (type === 'delta') {
+    if (isNaN(n)) return '<span style="color:#ccc">—</span>';
+    const dir = n > 0.5 ? 'up' : n < -0.5 ? 'down' : 'neutral';
+    const sign = n > 0 ? '+' : '';
+    return `<span class="delta ${dir}">${sign}${n.toFixed(1)}%</span>`;
+  }
+  return val;
+}
+
+function buildTable(rows, cols) {
+  if (!rows.length) return '<div class="empty-state" style="padding:24px;font-size:11px">No data for this product in the selected period</div>';
+  let h = '<div class="table-wrap"><table><thead><tr>';
+  cols.forEach(c => { h += `<th class="${c.k !== 'r_campaign' ? 'r' : ''}">${c.label}</th>`; });
+  h += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    h += '<tr>';
+    cols.forEach(c => {
+      if (c.k === 'r_campaign') {
+        h += `<td><span class="td-campaign" title="${r.r_campaign||''}">${r.r_campaign||'—'}</span></td>`;
+      } else {
+        h += `<td class="r">${fmtCell(r[c.k], c.f)}</td>`;
+      }
+    });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+
+function groupByProduct(rows) {
+  const out = {};
+  PRODUCTS.forEach(p => out[p.key] = []);
+  rows.forEach(r => {
+    const prod = (r.product || '').trim();
+    if (out[prod] !== undefined) { out[prod].push(r); return; }
+    const match = PRODUCTS.find(p => prod.toLowerCase().includes(p.key.toLowerCase()));
+    if (match) out[match.key].push(r);
+  });
+  return out;
+}
+
+function deltaStr(curr, prev) { return prev > 0 ? (curr - prev) / prev * 100 : null; }
+
+function enrichRows(rows, prevMap) {
+  return rows.map(r => {
+    const spend    = Number(r.client_spend_usd) || 0;
+    const revenue  = Number(r.client_base_spend) || 0;
+    const clicks   = Number(r.clicks) || 0;
+    const installs = Number(r.install) || 0;
+    const impr     = Number(r.impressions) || 0;
+    const fraud    = Number(r.client_pa_fraud_spend) || 0;
+    const budget   = Number(r.prorrated_budget) || 0;
+
+    r.avg_daily    = spend;
+    r.delivery_pct = budget > 0 ? spend / budget * 100 : null;
+    r.margin_pct   = revenue > 0 ? (revenue - spend) / revenue * 100 : 0;
+    r.q_clicks     = clicks;
+    r.q_att        = installs;
+    r.ct_att       = impr > 0 ? clicks / impr * 100 : 0;
+    r.fraud_pct    = spend > 0 ? fraud / spend * 100 : 0;
+    r.q_installs   = installs;
+    r.vta_share    = installs > 0 ? (Number(r.vta_installs)||0) / installs * 100 : 0;
+    r.cta_share    = installs > 0 ? (Number(r.cta_installs)||0) / installs * 100 : 0;
+
+    const cpc = clicks > 0 ? spend / clicks : 0;
+    const cpi = installs > 0 ? spend / installs : 0;
+    const cpm = impr > 0 ? spend / impr * 1000 : 0;
+
+    const key = (r.r_campaign || '') + '|' + (r.product || '');
+    const p = prevMap[key];
+    if (p) {
+      const pSpend = Number(p.client_spend_usd)||0, pClicks = Number(p.clicks)||0;
+      const pInst  = Number(p.install)||0, pImpr = Number(p.impressions)||0;
+      const pFraud = Number(p.client_pa_fraud_spend)||0, pRev = Number(p.client_base_spend)||0;
+      r.var_spend      = deltaStr(spend, pSpend);
+      r.var_cpc        = deltaStr(cpc, pClicks>0 ? pSpend/pClicks : 0);
+      r.var_cpi        = deltaStr(cpi, pInst>0 ? pSpend/pInst : 0);
+      r.var_cpm        = deltaStr(cpm, pImpr>0 ? pSpend/pImpr*1000 : 0);
+      r.var_q_clicks   = deltaStr(clicks, pClicks);
+      r.var_q_att      = deltaStr(installs, pInst);
+      r.var_ct_att     = null;
+      r.var_fraud_pct  = pSpend>0 ? r.fraud_pct - pFraud/pSpend*100 : null;
+      r.var_q_installs = deltaStr(installs, pInst);
+    } else {
+      ['var_spend','var_cpc','var_cpi','var_cpm','var_q_clicks','var_q_att','var_ct_att','var_fraud_pct','var_q_installs'].forEach(k => r[k] = null);
+    }
+    return r;
+  });
+}
+
+function updateChips(rows, prevRows, days) {
+  const spend   = rows.reduce((a,r) => a + (Number(r.client_spend_usd)||0), 0);
+  const revenue = rows.reduce((a,r) => a + (Number(r.client_base_spend)||0), 0);
+  const margin  = revenue > 0 ? (revenue - spend) / revenue * 100 : 0;
+  const daily   = days > 0 ? spend / days : 0;
+  const camps   = new Set(rows.map(r => r.r_campaign)).size;
+
+  document.getElementById('chip-spend').textContent  = '$' + spend.toLocaleString('en-US',{maximumFractionDigits:0});
+  document.getElementById('chip-margin').textContent = margin.toFixed(1) + '%';
+  document.getElementById('chip-daily').textContent  = '$' + daily.toLocaleString('en-US',{maximumFractionDigits:0});
+  document.getElementById('chip-camps').textContent  = camps;
+
+  if (prevRows.length) {
+    const pSpend = prevRows.reduce((a,r) => a + (Number(r.client_spend_usd)||0), 0);
+    const v = deltaStr(spend, pSpend);
+    if (v !== null) {
+      const dir = v >= 0 ? 'up' : 'down';
+      document.getElementById('chip-spend-cmp').innerHTML =
+        `vs prev <span class="compare-pill ${dir}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+    }
+  } else {
+    document.getElementById('chip-spend-cmp').textContent = '';
+  }
+
+  document.getElementById('summary-chips').style.display = 'grid';
+}
+
+function renderTables(rows, prevRows) {
+  const area = document.getElementById('tables-area');
+  if (!rows.length) {
+    area.innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div><div>No data found for this client and date range</div></div>';
+    return;
+  }
+
+  const prevMap = {};
+  prevRows.forEach(r => { prevMap[(r.r_campaign||'') + '|' + (r.product||'')] = r; });
+
+  const from = document.getElementById('date-from').value;
+  const to   = document.getElementById('date-to').value;
+  const days = from && to ? Math.max(1, (new Date(to) - new Date(from)) / 86400000 + 1) : 30;
+
+  updateChips(rows, prevRows, days);
+
+  const enriched   = enrichRows(rows, prevMap);
+  const byProduct  = groupByProduct(enriched);
+
+  area.innerHTML = PRODUCTS.map(p => {
+    const pRows = byProduct[p.key] || [];
+    const cols  = COL_DEFS[p.key] || COL_DEFS.ASA;
+    return `
+      <div class="section-block">
+        <div class="section-header">
+          <span class="section-tag ${p.cls}">${p.key}</span>
+          <div class="section-line"></div>
+          <span class="section-count">${pRows.length} campaign${pRows.length !== 1 ? 's' : ''}</span>
+        </div>
+        <div class="table-card">${buildTable(pRows, cols)}</div>
+      </div>`;
+  }).join('');
+}
+
+function mapRow(r) {
+  return {
+    r_campaign:            r.r_campaign || r.campaign_name || r.item_name || '',
+    product:               r.product_type || r.product || '',
+    client_spend_usd:      r.operational_cost || 0,
+    client_base_spend:     r.gross_revenue || 0,
+    client_pa_fraud_spend: r.fraud_revenue || 0,
+    clicks:                r.clicks || 0,
+    install:               r.install || 0,
+    impressions:           r.impressions || 0,
+    prorrated_budget:      r.prorrated_budget || 0,
+    vta_installs:          0,
+    cta_installs:          0,
+  };
+}
+
+function prevPeriod(from, to) {
+  const f = new Date(from), t = new Date(to);
+  const diff = t - f;
+  const pTo  = new Date(f.getTime() - 86400000);
+  const pFrom = new Date(pTo.getTime() - diff);
+  return { from: pFrom.toISOString().slice(0,10), to: pTo.toISOString().slice(0,10) };
+}
+
+async function fetchRows(clientId, from, to) {
+  const res = await fetch(`${API_BASE}/v1/report_builder/analytics_builder_v2`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      start_date:  from,
+      end_date:    to,
+      dimensions:  ['r_campaign','product_type','client_name'],
+      metrics:     ['gross_revenue','operational_cost','fraud_revenue','clicks','install','impressions','prorrated_budget'],
+      client_ids:  [parseInt(clientId)],
+      ignore_cache: true,
+    })
+  });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  const json = await res.json();
+  return ((json.data && json.data.data) ? json.data.data : []).map(mapRow);
+}
+
+async function loadData() {
+  const clientId = document.getElementById('client-select').value;
+  const from     = document.getElementById('date-from').value;
+  const to       = document.getElementById('date-to').value;
+  const compare  = document.getElementById('compare-toggle').checked;
+
+  if (!clientId || !from || !to) { alert('Please select a client and date range.'); return; }
+
+  document.getElementById('tables-area').innerHTML = '<div class="loading-overlay"><div class="spinner"></div> Loading data…</div>';
+  document.getElementById('summary-chips').style.display = 'none';
+
+  try {
+    const [rows, prevRows] = await Promise.all([
+      fetchRows(clientId, from, to),
+      compare ? fetchRows(clientId, ...Object.values(prevPeriod(from, to))) : Promise.resolve([]),
+    ]);
+    renderTables(rows, prevRows);
+  } catch(e) {
+    document.getElementById('tables-area').innerHTML = `<div class="table-card"><div class="error-state">Error loading data: ${e.message}</div></div>`;
+  }
+}
+
+async function loadClients() {
+  const sel = document.getElementById('client-select');
+  try {
+    const res  = await fetch(`${API_BASE}/v1/advertisers?limit=500&order_column=name&order_direction=asc`);
+    const json = await res.json();
+    const list = json.data || [];
+    sel.innerHTML = '<option value="">Select client…</option>' +
+      list.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  } catch {
+    sel.innerHTML = '<option value="">Could not load clients</option>';
+  }
+}
+
+(function setDefaults() {
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('date-from').value = first.toISOString().slice(0,10);
+  document.getElementById('date-to').value   = today.toISOString().slice(0,10);
+})();
+
+loadClients();
+</script>
+</body>
+</html>
